@@ -1,4 +1,5 @@
 
+
 # Fraud Detection Web Application
 
 A modern web interface for the AI-powered fraud detection system using machine learning. This application provides a user-friendly interface to input transaction data and receive real-time fraud predictions.
@@ -143,6 +144,9 @@ This project is open source and available under the MIT License.
 ## Support
 
 For technical support or questions, please check the troubleshooting section or create an issue in the project repository.
+=======
+# Fraud-Transaction-Detection
+
 =======
 # Fraud-Transaction-Detection
 
