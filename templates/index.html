@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Detection System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            min-height: 400px;
+        }
+
+        .result-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .result-content {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .fraud-detected {
+            color: #e74c3c;
+        }
+
+        .legitimate {
+            color: #27ae60;
+        }
+
+        .result-message {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .probability-bar {
+            background: #f1f2f6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .probability-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .probability-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .probability-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e1e5e9;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        .fraud-progress {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+        }
+
+        .legitimate-progress {
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            background: #fdf2f2;
+            border: 1px solid #fecaca;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success-message {
+            color: #27ae60;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .info-tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            color: #667eea;
+            cursor: help;
+        }
+
+        .info-tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .info-tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Fraud Detection System</h1>
+            <p>Advanced AI-powered transaction fraud detection using machine learning</p>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2><i class="fas fa-edit"></i> Transaction Details</h2>
+                <form id="fraudForm">
+                    <div class="form-group">
+                        <label for="step">Transaction Step <span class="info-tooltip"><i
+                                    class="fas fa-info-circle"></i><span class="tooltiptext">The time step of the
+                                    transaction (1-744)</span></span></label>
+                        <input type="number" id="step" name="step" min="1" max="744" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type">Transaction Type <span class="info-tooltip"><i
+                                    class="fas fa-info-circle"></i><span class="tooltiptext">Type of transaction:
+                                    PAYMENT, TRANSFER, CASH_OUT, CASH_IN, or DEBIT</span></span></label>
+                        <select id="type" name="type" required>
+                            <option value="">Select transaction type</option>
+                            <option value="PAYMENT">PAYMENT</option>
+                            <option value="TRANSFER">TRANSFER</option>
+                            <option value="CASH_OUT">CASH_OUT</option>
+                            <option value="CASH_IN">CASH_IN</option>
+                            <option value="DEBIT">DEBIT</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">Transaction Amount <span class="info-tooltip"><i
+                                    class="fas fa-info-circle"></i><span class="tooltiptext">Amount of money in the
+                                    transaction</span></span></label>
+                        <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="oldbalanceOrg">Sender Old Balance <span class="info-tooltip"><i
+                                        class="fas fa-info-circle"></i><span class="tooltiptext">Sender's balance before
+                                        the transaction</span></span></label>
+                            <input type="number" id="oldbalanceOrg" name="oldbalanceOrg" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newbalanceOrig">Sender New Balance <span class="info-tooltip"><i
+                                        class="fas fa-info-circle"></i><span class="tooltiptext">Sender's balance after
+                                        the transaction</span></span></label>
+                            <input type="number" id="newbalanceOrig" name="newbalanceOrig" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="oldbalanceDest">Recipient Old Balance <span class="info-tooltip"><i
+                                        class="fas fa-info-circle"></i><span class="tooltiptext">Recipient's balance
+                                        before the transaction</span></span></label>
+                            <input type="number" id="oldbalanceDest" name="oldbalanceDest" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newbalanceDest">Recipient New Balance <span class="info-tooltip"><i
+                                        class="fas fa-info-circle"></i><span class="tooltiptext">Recipient's balance
+                                        after the transaction</span></span></label>
+                            <input type="number" id="newbalanceDest" name="newbalanceDest" step="0.01" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="isFlaggedFraud">Flagged as Fraud <span class="info-tooltip"><i
+                                    class="fas fa-info-circle"></i><span class="tooltiptext">Whether the transaction was
+                                    flagged as fraud by the system (0 or 1)</span></span></label>
+                        <select id="isFlaggedFraud" name="isFlaggedFraud" required>
+                            <option value="">Select option</option>
+                            <option value="0">No (0)</option>
+                            <option value="1">Yes (1)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-search"></i> Detect Fraud
+                    </button>
+                </form>
+
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+            </div>
+
+            <div class="result-section">
+                <h2><i class="fas fa-chart-line"></i> Analysis Results</h2>
+                <div class="result-content" id="resultContent">
+                    <div class="result-icon">🔍</div>
+                    <p>Enter transaction details and click "Detect Fraud" to get started</p>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing transaction...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('fraudForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const resultContent = document.getElementById('resultContent');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+
+            // Hide previous messages
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+
+            // Show loading
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            resultContent.style.display = 'none';
+
+            // Collect form data
+            const formData = {
+                step: parseInt(document.getElementById('step').value),
+                type: document.getElementById('type').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                oldbalanceOrg: parseFloat(document.getElementById('oldbalanceOrg').value),
+                newbalanceOrig: parseFloat(document.getElementById('newbalanceOrig').value),
+                oldbalanceDest: parseFloat(document.getElementById('oldbalanceDest').value),
+                newbalanceDest: parseFloat(document.getElementById('newbalanceDest').value),
+                isFlaggedFraud: parseInt(document.getElementById('isFlaggedFraud').value)
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Display results
+                    displayResults(result);
+                    successMessage.textContent = 'Analysis completed successfully!';
+                    successMessage.style.display = 'block';
+                } else {
+                    throw new Error(result.error || 'Unknown error occurred');
+                }
+
+            } catch (error) {
+                errorMessage.textContent = `Error: ${error.message}`;
+                errorMessage.style.display = 'block';
+                resultContent.innerHTML = `
+                    <div class="result-icon">❌</div>
+                    <p>An error occurred during analysis</p>
+                `;
+                resultContent.style.display = 'block';
+            } finally {
+                // Hide loading
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+
+        function displayResults(result) {
+            const resultContent = document.getElementById('resultContent');
+
+            const isFraud = result.is_fraud;
+            const iconClass = isFraud ? 'fraud-detected' : 'legitimate';
+            const icon = isFraud ? '🚨' : '✅';
+
+            resultContent.innerHTML = `
+                <div class="result-icon ${iconClass}">${icon}</div>
+                <div class="result-message ${iconClass}">${result.message}</div>
+                
+                <div class="probability-bar">
+                    <div class="probability-item">
+                        <span class="probability-label">Fraud Probability:</span>
+                        <span class="probability-value">${(result.fraud_probability * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill fraud-progress" style="width: ${result.fraud_probability * 100}%"></div>
+                    </div>
+                    
+                    <div class="probability-item">
+                        <span class="probability-label">Legitimate Probability:</span>
+                        <span class="probability-value">${(result.legitimate_probability * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill legitimate-progress" style="width: ${result.legitimate_probability * 100}%"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                    <p><strong>Model Confidence:</strong> ${Math.max(result.fraud_probability, result.legitimate_probability * 100).toFixed(2)}%</p>
+                    <p><strong>Prediction:</strong> ${isFraud ? 'FRAUD' : 'LEGITIMATE'}</p>
+                </div>
+            `;
+
+            resultContent.style.display = 'block';
+        }
+
+        // Add some sample data for testing
+        function fillSampleData() {
+            document.getElementById('step').value = '1';
+            document.getElementById('type').value = 'TRANSFER';
+            document.getElementById('amount').value = '181.00';
+            document.getElementById('oldbalanceOrg').value = '181.0';
+            document.getElementById('newbalanceOrig').value = '0.00';
+            document.getElementById('oldbalanceDest').value = '0.0';
+            document.getElementById('newbalanceDest').value = '0.0';
+            document.getElementById('isFlaggedFraud').value = '0';
+        }
+
+        // Add sample data button (for testing)
+        const sampleBtn = document.createElement('button');
+        sampleBtn.textContent = 'Fill Sample Data';
+        sampleBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px 15px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; z-index: 1000;';
+        sampleBtn.onclick = fillSampleData;
+        document.body.appendChild(sampleBtn);
+    </script>
+</body>
+
+</html>
